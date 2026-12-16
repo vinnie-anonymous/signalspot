@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Report speed · {{ spot.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <h1 class="h3">Report speed at {{ spot.name }}</h1>
+  <p class="text-muted">Run a speed test (e.g. fast.com or speedtest.net) while connected to this WiFi, then enter the results.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form|crispy }}
+    <button class="btn btn-primary" type="submit">Submit report</button>
+    <a class="btn btn-link" href="{{ spot.get_absolute_url }}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

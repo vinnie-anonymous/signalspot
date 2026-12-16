@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Browse WiFi spots · SignalSpot{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Browse WiFi spots</h1>
+
+<form method="get" class="card card-body shadow-sm mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small mb-1" for="q">Search</label>
+      <input class="form-control" id="q" name="q" value="{{ f.q }}" placeholder="Name or area">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="type">Type</label>
+      <select class="form-select" id="type" name="type">
+        <option value="">All</option>
+        {% for value, label in types %}<option value="{{ value }}" {% if f.type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="price">Price</label>
+      <select class="form-select" id="price" name="price">
+        <option value="">Any</option>
+        <option value="free" {% if f.price == 'free' %}selected{% endif %}>Free</option>
+        <option value="paid" {% if f.price == 'paid' %}selected{% endif %}>Paid</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="min_speed">Min Mbps</label>
+      <input class="form-control" type="number" min="0" step="any" id="min_speed" name="min_speed" value="{{ f.min_speed }}" placeholder="e.g. 20">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small mb-1" for="sort">Sort by</label>
+      <select class="form-select" id="sort" name="sort">
+        <option value="speed" {% if f.sort == 'speed' or not f.sort %}selected{% endif %}>Fastest</option>
+        <option value="new" {% if f.sort == 'new' %}selected{% endif %}>Newest</option>
+        <option value="name" {% if f.sort == 'name' %}selected{% endif %}>Name</option>
+      </select>
+    </div>
+    <div class="col-12 d-flex flex-wrap gap-3 align-items-center mt-2">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="outlets" name="outlets" value="1" {% if f.outlets == '1' %}checked{% endif %}>
+        <label class="form-check-label" for="outlets">Has power outlets</label>
+      </div>
+      <button class="btn btn-primary ms-auto" type="submit">Apply filters</button>
+      <a class="btn btn-outline-secondary" href="{% url 'spot_list' %}">Reset</a>
+    </div>
+  </div>
+</form>
+
+{% if page %}
+<p class="text-muted small">{{ page.paginator.count }} spot{{ page.paginator.count|pluralize }} found</p>
+<div class="row g-3">
+  {% for spot in page %}<div class="col-12 col-md-6 col-lg-4">{% include 'spots/_card.html' %}</div>{% endfor %}
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-4"><ul class="pagination justify-content-center">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="alert alert-warning">No spots match those filters.</div>
+{% endif %}
+{% endblock %}

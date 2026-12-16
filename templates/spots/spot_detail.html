@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ spot.name }} · SignalSpot{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'spot_list' %}">Spots</a></li><li class="breadcrumb-item active">{{ spot.name }}</li></ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      <div class="score-circle score-{{ rel.badge }}">{% if rel.verified %}{{ rel.score }}{% else %}New{% endif %}</div>
+      <div>
+        <h1 class="h3 mb-1">{{ spot.name }}</h1>
+        <div class="text-muted">{{ spot.get_spot_type_display }} · {{ spot.address }}</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <span class="badge text-bg-{{ rel.badge }} fs-6">{{ rel.label }}</span>
+      <span class="badge text-bg-light border fs-6">{% if spot.is_free %}Free WiFi{% else %}Paid: {{ spot.price_info }}{% endif %}</span>
+      {% if spot.has_outlets %}<span class="badge text-bg-light border fs-6">🔌 Power outlets</span>{% endif %}
+    </div>
+
+    {% if rel.verified %}
+    <div class="row text-center g-2 mb-4">
+      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_download }}</div><small class="text-muted">Mbps down</small></div></div>
+      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_upload }}</div><small class="text-muted">Mbps up</small></div></div>
+      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_rating }}/5</div><small class="text-muted">rating</small></div></div>
+    </div>
+    <p class="small text-muted">Based on {{ rel.count }} report{{ rel.count|pluralize }} from the last 30 days. Newer reports count more.</p>
+    {% else %}
+    <div class="alert alert-secondary">Unverified: {{ rel.count }} recent report{{ rel.count|pluralize }}. At least 3 reports from the last 30 days are needed for a score.</div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+      <h2 class="h5 mb-0">Recent reports</h2>
+      {% if user.is_authenticated %}
+        {% if already_reported %}<button class="btn btn-secondary btn-sm" disabled>Reported today ✓</button>
+        {% else %}<a class="btn btn-primary btn-sm" href="{% url 'add_report' spot.pk %}">⚡ Report speed</a>{% endif %}
+      {% else %}
+        <a class="btn btn-primary btn-sm" href="{% url 'login' %}?next={% url 'add_report' spot.pk %}">Log in to report</a>
+      {% endif %}
+    </div>
+    {% for r in reports %}
+      <div class="card card-body mb-2">
+        <div class="d-flex justify-content-between">
+          <strong>⬇ {{ r.download_mbps }} / ⬆ {{ r.upload_mbps }} Mbps · {{ r.rating }}/5</strong>
+          <small class="text-muted">{{ r.created_at|date:"d M Y" }} by {{ r.user.username }}</small>
+        </div>
+        {% if r.comment %}<div class="small mt-1">{{ r.comment }}</div>{% endif %}
+      </div>
+    {% empty %}
+      <p class="text-muted">No reports yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-5">
+    <div id="map" class="detail-map" style="height:280px"></div>
+    <a class="btn btn-outline-primary btn-sm mt-2" href="https://www.openstreetmap.org/?mlat={{ spot.latitude }}&mlon={{ spot.longitude }}#map=17/{{ spot.latitude }}/{{ spot.longitude }}" target="_blank" rel="noopener">Open in OpenStreetMap</a>
+    <p class="small text-muted mt-3">Added by {{ spot.created_by.username|default:"a former member" }} on {{ spot.created_at|date:"d M Y" }}.</p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([{{ spot.latitude|stringformat:"f" }}, {{ spot.longitude|stringformat:"f" }}], 16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+  L.marker([{{ spot.latitude|stringformat:"f" }}, {{ spot.longitude|stringformat:"f" }}]).addTo(map);
+</script>
+{% endblock %}

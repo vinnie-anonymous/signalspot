@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Add a WiFi spot · SignalSpot{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3 mb-3">Add a WiFi spot</h1>
+  <p class="text-muted">Click the map to place the pin, or use your current location.</p>
+  <div id="picker-map" class="mb-2"></div>
+  <button type="button" id="locate" class="btn btn-outline-primary btn-sm mb-3">📍 Use my location</button>
+  <form method="post" novalidate>{% csrf_token %}
+    {{ form|crispy }}
+    <button class="btn btn-primary" type="submit">Save spot</button>
+    <a class="btn btn-link" href="{% url 'spot_list' %}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const latInput = document.getElementById('id_latitude');
+  const lngInput = document.getElementById('id_longitude');
+  const startLat = parseFloat(latInput.value) || 20, startLng = parseFloat(lngInput.value) || 0;
+  const hasStart = !!latInput.value;
+  const map = L.map('picker-map').setView([startLat, startLng], hasStart ? 16 : 2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+  let marker = hasStart ? L.marker([startLat, startLng]).addTo(map) : null;
+
+  function setPoint(lat, lng) {
+    latInput.value = lat.toFixed(6); lngInput.value = lng.toFixed(6);
+    if (marker) marker.setLatLng([lat, lng]); else marker = L.marker([lat, lng]).addTo(map);
+  }
+  map.on('click', e => setPoint(e.latlng.lat, e.latlng.lng));
+  document.getElementById('locate').addEventListener('click', () => {
+    if (!navigator.geolocation) { alert('Location is not supported by this browser.'); return; }
+    navigator.geolocation.getCurrentPosition(p => { setPoint(p.coords.latitude, p.coords.longitude); map.setView([p.coords.latitude, p.coords.longitude], 17); },
+      () => alert('Could not get your location. Click the map instead.'));
+  });
+</script>
+{% endblock %}

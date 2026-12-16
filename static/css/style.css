@@ -1,0 +1,28 @@
+:root { --brand: #0d6efd; }
+
+.hero {
+  background: linear-gradient(135deg, #0d6efd, #6610f2);
+  color: #fff;
+  border-radius: 1rem;
+  padding: 3rem 1.5rem;
+}
+.hero .stat { font-size: 1.6rem; font-weight: 700; }
+
+.spot-card { transition: transform .15s ease, box-shadow .15s ease; }
+.spot-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12); }
+
+.score-circle {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.3rem; color: #fff; flex-shrink: 0;
+}
+.score-success { background: #198754; }
+.score-primary { background: #0d6efd; }
+.score-warning { background: #e0a800; }
+.score-danger  { background: #dc3545; }
+.score-secondary { background: #6c757d; font-size: .8rem; }
+
+#map, #picker-map { width: 100%; border-radius: .75rem; border: 1px solid #dee2e6; }
+#map { height: 70vh; min-height: 380px; }
+#picker-map { height: 280px; }
+.detail-map { height: 220px; }

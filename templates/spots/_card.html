@@ -1,0 +1,15 @@
+<div class="card spot-card h-100 shadow-sm">
+  <div class="card-body d-flex gap-3">
+    <div class="score-circle score-{{ spot.rel.badge }}" title="Reliability score">
+      {% if spot.rel.verified %}{{ spot.rel.score }}{% else %}New{% endif %}
+    </div>
+    <div class="flex-grow-1">
+      <h5 class="card-title mb-1"><a class="stretched-link text-decoration-none" href="{{ spot.get_absolute_url }}">{{ spot.name }}</a></h5>
+      <div class="text-muted small mb-2">{{ spot.get_spot_type_display }} · {{ spot.address }}</div>
+      <span class="badge text-bg-{{ spot.rel.badge }}">{{ spot.rel.label }}</span>
+      {% if spot.rel.verified %}<span class="badge text-bg-light border">⬇ {{ spot.rel.avg_download }} Mbps</span>{% endif %}
+      <span class="badge text-bg-light border">{% if spot.is_free %}Free{% else %}Paid{% endif %}</span>
+      {% if spot.has_outlets %}<span class="badge text-bg-light border">🔌 Outlets</span>{% endif %}
+    </div>
+  </div>
+</div>
