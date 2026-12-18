@@ -101,5 +101,5 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-# Lets map tile servers (OpenStreetMap/CARTO) see which site is asking, otherwise they return "403 Access blocked"
+# Lets map tile servers (OpenStreetMap) see which site is asking, otherwise they return "403 Access blocked"
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

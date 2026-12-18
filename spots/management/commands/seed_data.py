@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
-from spots.models import Report, Spot
+from spots.models import OutdatedFlag, Report, Spot
 
 # (name, type, free, outlets, typical download Mbps, typical rating)
 TEMPLATES = [
@@ -65,4 +65,9 @@ class Command(BaseCommand):
                     comment=random.choice(["", "Stable most of the day", "Slows down at lunch", "Great for video calls", "Drops sometimes"]),
                 )
                 Report.objects.filter(pk=r.pk).update(created_at=now - timedelta(days=random.uniform(0, 28)))
+        # Demo of the "report as outdated" feature: three users flag one spot after its last report.
+        demo = Spot.objects.filter(name="Riverside Cafe").first()
+        if demo:
+            for u in users[:3]:
+                OutdatedFlag.objects.get_or_create(spot=demo, user=u)
         self.stdout.write(self.style.SUCCESS("Demo data created. Demo users: amina, brian, chloe, dawood, elena (password: demo12345)"))

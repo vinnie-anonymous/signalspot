@@ -11,7 +11,7 @@ Why is finding reliable WiFi hard? (Signal bars do not show real speed; people w
 Accounts, add spot with map picker, speed reports, filters, reliability score, map + JSON API, admin moderation.
 
 ## 4. Tools and technologies
-Django, SQLite/PostgreSQL, Bootstrap 5, crispy-forms, Leaflet + OpenStreetMap, WhiteNoise, Gunicorn, Git, Render. Mention any AI tools or tutorials used.
+Django, SQLite/PostgreSQL, Bootstrap 5, crispy-forms, Leaflet + OpenStreetMap, Chart.js, vanilla JavaScript (theme toggle, speed gauge, signal bars, map effects, confetti), WhiteNoise, Gunicorn, Git, Render, OpenCV + ffmpeg (to generate the hero background video). Mention any AI tools or tutorials used.
 
 ## 5. Development process
 Day-by-day: setup, models, auth, forms, list/detail, score + map, testing + deployment. Explain the database design (Spot 1-to-many Report, User 1-to-many both).
@@ -23,4 +23,4 @@ One caption per screenshot.
 Ideas: designing the score formula (why time-weighting?), preventing spam (one report/day, validation, hide action), filtering by an average speed (database annotation), browsers cannot read other networks' signal (so data is user-reported).
 
 ## 8. Final outcome and future improvements
-Working app + live link. Future: sort by distance, favourites, "report outdated", speed chart over time, email verification, report voting.
+Working app + live link. Implemented extras: sort by distance, "report outdated" flag, speed-over-time chart. Future: favourites, email verification, report voting, time-of-day patterns.

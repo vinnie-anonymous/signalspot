@@ -11,6 +11,7 @@ RECENT_DAYS = 30        # only reports from the last 30 days count
 MIN_REPORTS = 3         # fewer than this -> "Unverified"
 DECAY_DAYS = 10         # a report's weight halves when it is 10 days old
 SPEED_TARGET_MBPS = 50  # download speed that earns the full speed score
+OUTDATED_FLAG_THRESHOLD = 3  # this many 'outdated' flags (since the last report) -> warning badge
 SPEED_POINTS = 60       # speed is worth 60 points ...
 RATING_POINTS = 40      # ... and the 1-5 user rating is worth 40
 
@@ -62,7 +63,7 @@ class Spot(models.Model):
         reports = list(self.recent_reports())
         count = len(reports)
         if count < MIN_REPORTS:
-            return {"verified": False, "count": count, "score": None, "label": "Unverified",
+            return {"verified": False, "count": count, "score": None, "label": "Unverified", "bars": 0,
                     "badge": "secondary", "avg_download": None, "avg_upload": None, "avg_rating": None}
 
         now = timezone.now()
@@ -86,8 +87,29 @@ class Spot(models.Model):
         else:
             label, badge = "Poor", "danger"
 
-        return {"verified": True, "count": count, "score": score, "label": label, "badge": badge,
+        bars = 4 if score >= 80 else 3 if score >= 60 else 2 if score >= 40 else 1  # WiFi-style signal bars
+
+        return {"verified": True, "count": count, "score": score, "label": label, "badge": badge, "bars": bars,
                 "avg_download": round(avg_dl, 1), "avg_upload": round(avg_ul, 1), "avg_rating": round(avg_rating, 1)}
+
+    # --- "Report as outdated" feature ---
+    def _last_report_time(self):
+        return self.reports.order_by("-created_at").values_list("created_at", flat=True).first()
+
+    def _flags_since_last_report(self):
+        """Flags only count until someone submits a fresh report, which 'clears' the doubt."""
+        flags = self.outdated_flags.all()
+        last = self._last_report_time()
+        return flags.filter(created_at__gt=last) if last else flags
+
+    def outdated_flag_count(self):
+        return self._flags_since_last_report().count()
+
+    def is_possibly_outdated(self):
+        return self.outdated_flag_count() >= OUTDATED_FLAG_THRESHOLD
+
+    def user_has_flagged(self, user):
+        return self._flags_since_last_report().filter(user=user).exists()
 
 
 class Report(models.Model):
@@ -106,3 +128,16 @@ class Report(models.Model):
 
     def __str__(self):
         return f"{self.spot} - {self.download_mbps} Mbps by {self.user}"
+
+
+class OutdatedFlag(models.Model):
+    """A user saying 'this spot's WiFi info may no longer be true'. One flag per user per spot."""
+    spot = models.ForeignKey(Spot, on_delete=models.CASCADE, related_name="outdated_flags")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="outdated_flags")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["spot", "user"], name="one_flag_per_user_per_spot")]
+
+    def __str__(self):
+        return f"{self.user} flagged {self.spot} as outdated"

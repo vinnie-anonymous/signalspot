@@ -1,17 +1,26 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block content %}
-<div class="hero text-center mb-4">
-  <h1 class="display-5 fw-bold">Find WiFi you can actually rely on</h1>
-  <p class="lead">Real speed reports from real people.</p>
-  <form class="row g-2 justify-content-center mb-3" action="{% url 'spot_list' %}" method="get">
-    <div class="col-12 col-md-6"><input class="form-control form-control-lg" type="search" name="q" placeholder="Search by name or area..."></div>
-    <div class="col-auto"><button class="btn btn-light btn-lg" type="submit">Search</button></div>
+<section class="hero text-center mb-5">
+  <video class="hero-video" id="hero-video" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback
+         tabindex="-1" aria-hidden="true" poster="{% static 'media/hero-poster.jpg' %}"
+         data-src="{% static 'media/hero-network.mp4' %}"></video>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="signal-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+  <h1 class="display-5 fw-bold mb-3">
+    Find WiFi you can rely on in
+    <span class="rotator" id="rotator" data-words="cafes,libraries,campuses,co-working spaces,hotel lounges">cafes</span>
+  </h1>
+  <p class="lead mb-4">Real speed reports from real people, not just signal bars.</p>
+  <form class="row g-2 justify-content-center mb-4" action="{% url 'spot_list' %}" method="get">
+    <div class="col-12 col-md-6"><input class="form-control form-control-lg search-pill" type="search" name="q" placeholder="Search by name or area..." aria-label="Search spots"></div>
+    <div class="col-auto"><button class="btn btn-light btn-lg search-btn" type="submit">Search</button></div>
   </form>
   <div class="d-flex justify-content-center gap-5">
-    <div><div class="stat">{{ spot_count }}</div><small>spots</small></div>
-    <div><div class="stat">{{ report_count }}</div><small>speed reports</small></div>
+    <div><div class="stat" data-count="{{ spot_count }}">{{ spot_count }}</div><small>spots</small></div>
+    <div><div class="stat" data-count="{{ report_count }}">{{ report_count }}</div><small>speed reports</small></div>
   </div>
-</div>
+</section>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h2 class="h4 mb-0">Most reliable right now</h2>
@@ -20,16 +29,16 @@
 
 {% if top_spots %}
 <div class="row g-3">
-  {% for spot in top_spots %}<div class="col-12 col-md-6 col-lg-4">{% include 'spots/_card.html' %}</div>{% endfor %}
+  {% for spot in top_spots %}<div class="col-12 col-md-6 col-lg-4 reveal">{% include 'spots/_card.html' %}</div>{% endfor %}
 </div>
 {% else %}
 <div class="alert alert-info">No verified spots yet. A spot needs 3 reports from the last 30 days to be ranked.
   <a href="{% url 'add_spot' %}" class="alert-link">Add the first one!</a></div>
 {% endif %}
 
-<div class="row text-center mt-5 g-4">
-  <div class="col-md-4"><div class="fs-1">📍</div><h3 class="h6">Add a spot</h3><p class="text-muted small">Know a cafe, library or campus with good WiFi? Pin it on the map.</p></div>
-  <div class="col-md-4"><div class="fs-1">⚡</div><h3 class="h6">Report its speed</h3><p class="text-muted small">Run a speed test and share the result. Takes 30 seconds.</p></div>
-  <div class="col-md-4"><div class="fs-1">🏆</div><h3 class="h6">Everyone benefits</h3><p class="text-muted small">Recent reports are weighted more, so scores stay honest and fresh.</p></div>
-</div>
+<section class="row text-center mt-5 g-4">
+  <div class="col-md-4 reveal"><div class="icon-bubble">📍</div><h3 class="h6">Add a spot</h3><p class="text-body-secondary small">Know a cafe, library or campus with good WiFi? Pin it on the map.</p></div>
+  <div class="col-md-4 reveal"><div class="icon-bubble">⚡</div><h3 class="h6">Report its speed</h3><p class="text-body-secondary small">Run a speed test and share the result. It takes 30 seconds.</p></div>
+  <div class="col-md-4 reveal"><div class="icon-bubble">🏆</div><h3 class="h6">Everyone benefits</h3><p class="text-body-secondary small">Recent reports count more, so scores stay honest and fresh.</p></div>
+</section>
 {% endblock %}

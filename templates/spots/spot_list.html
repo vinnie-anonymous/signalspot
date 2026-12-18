@@ -3,11 +3,13 @@
 {% block content %}
 <h1 class="h3 mb-3">Browse WiFi spots</h1>
 
-<form method="get" class="card card-body shadow-sm mb-4">
+<form method="get" class="card card-body shadow-sm mb-4" id="filter-form" data-autosubmit>
+  <input type="hidden" name="lat" id="lat" value="{{ f.lat }}">
+  <input type="hidden" name="lng" id="lng" value="{{ f.lng }}">
   <div class="row g-2 align-items-end">
     <div class="col-12 col-md-4">
       <label class="form-label small mb-1" for="q">Search</label>
-      <input class="form-control" id="q" name="q" value="{{ f.q }}" placeholder="Name or area">
+      <input class="form-control" type="search" id="q" name="q" value="{{ f.q }}" placeholder="Name or area">
     </div>
     <div class="col-6 col-md-2">
       <label class="form-label small mb-1" for="type">Type</label>
@@ -33,6 +35,7 @@
       <select class="form-select" id="sort" name="sort">
         <option value="speed" {% if f.sort == 'speed' or not f.sort %}selected{% endif %}>Fastest</option>
         <option value="new" {% if f.sort == 'new' %}selected{% endif %}>Newest</option>
+        <option value="distance" {% if f.sort == 'distance' %}selected{% endif %}>Nearest to me</option>
         <option value="name" {% if f.sort == 'name' %}selected{% endif %}>Name</option>
       </select>
     </div>
@@ -42,15 +45,20 @@
         <label class="form-check-label" for="outlets">Has power outlets</label>
       </div>
       <button class="btn btn-primary ms-auto" type="submit">Apply filters</button>
+      <button type="button" class="btn btn-outline-primary" id="nearest-btn">📍 Nearest to me</button>
       <a class="btn btn-outline-secondary" href="{% url 'spot_list' %}">Reset</a>
     </div>
   </div>
 </form>
 
+{% if distance_note %}
+<div class="alert alert-info">To sort by distance, allow location access (use the "Nearest to me" button). Showing fastest first for now.</div>
+{% endif %}
+
 {% if page %}
-<p class="text-muted small">{{ page.paginator.count }} spot{{ page.paginator.count|pluralize }} found</p>
+<p class="text-body-secondary small">{{ page.paginator.count }} spot{{ page.paginator.count|pluralize }} found</p>
 <div class="row g-3">
-  {% for spot in page %}<div class="col-12 col-md-6 col-lg-4">{% include 'spots/_card.html' %}</div>{% endfor %}
+  {% for spot in page %}<div class="col-12 col-md-6 col-lg-4 reveal">{% include 'spots/_card.html' %}</div>{% endfor %}
 </div>
 {% if page.paginator.num_pages > 1 %}
 <nav class="mt-4"><ul class="pagination justify-content-center">
@@ -62,4 +70,27 @@
 {% else %}
 <div class="alert alert-warning">No spots match those filters.</div>
 {% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+  const form = document.getElementById('filter-form');
+  const sortSelect = document.getElementById('sort');
+  const latInput = document.getElementById('lat'), lngInput = document.getElementById('lng');
+
+  function sortByLocation() {
+    if (!navigator.geolocation) { alert('Location is not supported by this browser.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      latInput.value = pos.coords.latitude.toFixed(6);
+      lngInput.value = pos.coords.longitude.toFixed(6);
+      sortSelect.value = 'distance';
+      form.submit();
+    }, () => alert('Could not get your location. Please allow location access in your browser.'));
+  }
+
+  document.getElementById('nearest-btn').addEventListener('click', sortByLocation);
+  // If "Nearest to me" is chosen in the dropdown but we have no location yet, ask for it first.
+  form.addEventListener('submit', e => {
+    if (sortSelect.value === 'distance' && !latInput.value) { e.preventDefault(); sortByLocation(); }
+  });
+</script>
 {% endblock %}

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Report, Spot
+from .models import OutdatedFlag, Report, Spot
 
 
 class ReportInline(admin.TabularInline):
@@ -10,13 +10,23 @@ class ReportInline(admin.TabularInline):
     readonly_fields = ("created_at",)
 
 
+class OutdatedFlagInline(admin.TabularInline):
+    model = OutdatedFlag
+    extra = 0
+    readonly_fields = ("created_at",)
+
+
 @admin.register(Spot)
 class SpotAdmin(admin.ModelAdmin):
-    list_display = ("name", "spot_type", "address", "is_free", "has_outlets", "is_approved", "created_by", "created_at")
+    list_display = ("name", "spot_type", "address", "is_free", "has_outlets", "is_approved", "flags", "created_by", "created_at")
     list_filter = ("spot_type", "is_free", "has_outlets", "is_approved")
     search_fields = ("name", "address")
-    inlines = [ReportInline]
+    inlines = [ReportInline, OutdatedFlagInline]
     actions = ["approve_spots", "hide_spots"]
+
+    @admin.display(description="Outdated flags")
+    def flags(self, obj):
+        return obj.outdated_flag_count()
 
     @admin.action(description="Approve selected spots")
     def approve_spots(self, request, queryset):

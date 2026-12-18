@@ -1,0 +1,6 @@
+<div class="signal-bars {{ size }} score-{{ rel.badge }}" role="img" aria-label="Signal strength: {{ rel.bars }} of 4 bars">
+  <i class="{% if rel.bars >= 1 %}on{% endif %}" style="--i:0"></i>
+  <i class="{% if rel.bars >= 2 %}on{% endif %}" style="--i:1"></i>
+  <i class="{% if rel.bars >= 3 %}on{% endif %}" style="--i:2"></i>
+  <i class="{% if rel.bars >= 4 %}on{% endif %}" style="--i:3"></i>
+</div>

@@ -15,37 +15,100 @@
     <input id="f-speed" type="number" min="0" class="form-control form-control-sm" placeholder="Min Mbps" style="width:110px">
   </div>
 </div>
-<div id="map"></div>
-<div class="small text-muted mt-2">
+
+<div class="row g-3">
+  <div class="col-lg-8"><div class="map-wrap"><div id="map"></div><div id="map-skeleton" class="map-skeleton skeleton" aria-hidden="true"><span>Loading spots…</span></div></div></div>
+  <div class="col-lg-4"><div id="map-list" class="map-list" aria-label="Spots on the map"></div></div>
+</div>
+
+<div class="small text-body-secondary mt-2">
   <span class="badge text-bg-success">Excellent</span> <span class="badge text-bg-primary">Good</span>
   <span class="badge text-bg-warning">Fair</span> <span class="badge text-bg-danger">Poor</span>
   <span class="badge text-bg-secondary">Unverified</span>
+  <span class="ms-2">Pulsing ring = excellent · click a spot in the list to fly to it</span>
 </div>
 {% endblock %}
 {% block extra_js %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const COLORS = {Excellent: '#198754', Good: '#0d6efd', Fair: '#e0a800', Poor: '#dc3545', Unverified: '#6c757d'};
+  const COLORS = {Excellent: '#16a34a', Good: '#0284c7', Fair: '#f59e0b', Poor: '#dc2626', Unverified: '#94a3b8'};
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const map = L.map('map').setView([20, 0], 2);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
   const layer = L.layerGroup().addTo(map);
+  const pulses = L.layerGroup().addTo(map);
+  const listEl = document.getElementById('map-list');
   let firstLoad = true;
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  // Fly (or jump, if the visitor prefers reduced motion) to a spot and open its popup.
+  function focusSpot(sp, marker) {
+    const target = [sp.lat, sp.lng], zoom = Math.max(map.getZoom(), 15);
+    if (reduceMotion) map.setView(target, zoom); else map.flyTo(target, zoom, {duration: 1.1});
+    marker.openPopup();
+  }
+
+  // Shimmer placeholders shown while the spot data is being fetched.
+  function showSkeleton() {
+    document.getElementById('map-skeleton').classList.remove('done');
+    listEl.innerHTML = '<div class="map-card-skeleton skeleton"></div>'.repeat(6);
+  }
+  function hideSkeleton() { document.getElementById('map-skeleton').classList.add('done'); }
 
   async function load() {
     const params = new URLSearchParams();
     const t = document.getElementById('f-type').value, p = document.getElementById('f-price').value, s = document.getElementById('f-speed').value;
     if (t) params.set('type', t); if (p) params.set('price', p); if (s) params.set('min_speed', s);
-    const res = await fetch("{% url 'spots_api' %}?" + params.toString());
-    const data = await res.json();
-    layer.clearLayers();
+    showSkeleton();
+    let data;
+    try {
+      const res = await fetch("{% url 'spots_api' %}?" + params.toString());
+      if (!res.ok) throw new Error('Bad response');
+      data = await res.json();
+    } catch (err) {
+      hideSkeleton();
+      listEl.innerHTML = '<div class="alert alert-warning small mb-0">Could not load spots. Please refresh the page.</div>';
+      return;
+    }
+    hideSkeleton();
+
+    layer.clearLayers(); pulses.clearLayers(); listEl.innerHTML = '';
     const points = [];
-    data.spots.forEach(sp => {
-      const m = L.circleMarker([sp.lat, sp.lng], {radius: 11, color: '#fff', weight: 2, fillColor: COLORS[sp.label], fillOpacity: .95});
+    if (!data.spots.length) listEl.innerHTML = '<div class="text-body-secondary small p-2">No spots match these filters.</div>';
+
+    data.spots.forEach((sp, i) => {
+      const color = COLORS[sp.label];
+      // 1. Marker that "drops in", staggered by index
+      const m = L.circleMarker([sp.lat, sp.lng], {radius: 11, color: '#fff', weight: 2, fillColor: color, fillOpacity: .95, className: 'marker-drop'});
       const speed = sp.avg_download ? `⬇ ${sp.avg_download} Mbps · score ${sp.score}` : 'Not enough reports yet';
-      m.bindPopup(`<strong>${esc(sp.name)}</strong><br>${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}<br>${speed}<br><a href="${sp.url}">View details</a>`);
-      m.addTo(layer); points.push([sp.lat, sp.lng]);
+      m.bindPopup(`<strong>${esc(sp.name)}</strong><br>${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}<br>${speed}${sp.possibly_outdated ? '<br>⚠ Possibly outdated' : ''}<br><a href="${sp.url}">View details</a>`, {autoPan: false});
+      m.addTo(layer);
+      if (!reduceMotion && m.getElement()) m.getElement().style.animationDelay = (i * 70) + 'ms';
+      m.on('click', () => focusSpot(sp, m));
+
+      // 2. Pulsing ring around excellent spots
+      if (sp.label === 'Excellent' && !reduceMotion) {
+        L.circleMarker([sp.lat, sp.lng], {radius: 11, color: color, weight: 2, fill: false, interactive: false, className: 'marker-pulse'}).addTo(pulses);
+      }
+
+      // 3. Sidebar card: click to fly to the spot, hover to enlarge its marker
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'map-card';
+      card.innerHTML = `<span class="dot" style="background:${color}"></span>
+        <span class="flex-grow-1 text-start"><strong>${esc(sp.name)}</strong><br><small class="text-body-secondary">${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}</small></span>
+        <span class="badge" style="background:${color}">${sp.score !== null ? sp.score : 'New'}</span>`;
+      card.addEventListener('click', () => {
+        listEl.querySelectorAll('.map-card.active').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        focusSpot(sp, m);
+      });
+      card.addEventListener('mouseenter', () => m.setStyle({radius: 16}));
+      card.addEventListener('mouseleave', () => m.setStyle({radius: 11}));
+      listEl.appendChild(card);
+
+      points.push([sp.lat, sp.lng]);
     });
     if (points.length && firstLoad) { map.fitBounds(points, {padding: [40, 40], maxZoom: 15}); firstLoad = false; }
   }

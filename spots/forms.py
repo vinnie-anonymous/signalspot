@@ -31,7 +31,8 @@ class SpotForm(forms.ModelForm):
 
 class ReportForm(forms.ModelForm):
     rating = forms.TypedChoiceField(
-        choices=[(i, f"{i} / 5") for i in range(5, 0, -1)], coerce=int, label="Overall reliability rating")
+        choices=[("", "Select a rating")] + [(i, f"{i} / 5") for i in range(5, 0, -1)],
+        coerce=int, empty_value=None, label="Overall reliability rating")
 
     class Meta:
         model = Report

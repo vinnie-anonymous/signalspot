@@ -7,58 +7,88 @@
 <div class="row g-4">
   <div class="col-lg-7">
     <div class="d-flex gap-3 align-items-center mb-3">
-      <div class="score-circle score-{{ rel.badge }}">{% if rel.verified %}{{ rel.score }}{% else %}New{% endif %}</div>
+      <div class="score-circle score-{{ rel.badge }}" style="--p: {% if rel.verified %}{{ rel.score }}{% else %}100{% endif %}" {% if rel.verified %}data-score="{{ rel.score }}"{% endif %}><span>{% if rel.verified %}{{ rel.score }}{% else %}New{% endif %}</span></div>
       <div>
         <h1 class="h3 mb-1">{{ spot.name }}</h1>
-        <div class="text-muted">{{ spot.get_spot_type_display }} · {{ spot.address }}</div>
+        <div class="text-body-secondary">{{ spot.get_spot_type_display }} · {{ spot.address }}</div>
       </div>
+      <div class="ms-auto">{% include 'spots/_bars.html' with rel=rel size='signal-bars-lg' %}</div>
     </div>
 
     <div class="mb-3">
       <span class="badge text-bg-{{ rel.badge }} fs-6">{{ rel.label }}</span>
       <span class="badge text-bg-light border fs-6">{% if spot.is_free %}Free WiFi{% else %}Paid: {{ spot.price_info }}{% endif %}</span>
       {% if spot.has_outlets %}<span class="badge text-bg-light border fs-6">🔌 Power outlets</span>{% endif %}
+      {% if possibly_outdated %}<span class="badge text-bg-warning fs-6">⚠ Possibly outdated</span>{% endif %}
     </div>
+
+    {% if possibly_outdated %}
+    <div class="alert alert-warning">
+      <strong>This info may be out of date.</strong> {{ flag_threshold }} or more people flagged it since the last speed report.
+      Been here recently? A new report confirms it still works and clears the warning.
+    </div>
+    {% endif %}
 
     {% if rel.verified %}
     <div class="row text-center g-2 mb-4">
-      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_download }}</div><small class="text-muted">Mbps down</small></div></div>
-      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_upload }}</div><small class="text-muted">Mbps up</small></div></div>
-      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_rating }}/5</div><small class="text-muted">rating</small></div></div>
+      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_download }}</div><small class="text-body-secondary">Mbps down</small></div></div>
+      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_upload }}</div><small class="text-body-secondary">Mbps up</small></div></div>
+      <div class="col-4"><div class="card card-body"><div class="h4 mb-0">{{ rel.avg_rating }}/5</div><small class="text-body-secondary">rating</small></div></div>
     </div>
-    <p class="small text-muted">Based on {{ rel.count }} report{{ rel.count|pluralize }} from the last 30 days. Newer reports count more.</p>
+    <p class="small text-body-secondary">Based on {{ rel.count }} report{{ rel.count|pluralize }} from the last 30 days. Newer reports count more.</p>
     {% else %}
     <div class="alert alert-secondary">Unverified: {{ rel.count }} recent report{{ rel.count|pluralize }}. At least 3 reports from the last 30 days are needed for a score.</div>
     {% endif %}
 
-    <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
-      <h2 class="h5 mb-0">Recent reports</h2>
-      {% if user.is_authenticated %}
-        {% if already_reported %}<button class="btn btn-secondary btn-sm" disabled>Reported today ✓</button>
-        {% else %}<a class="btn btn-primary btn-sm" href="{% url 'add_report' spot.pk %}">⚡ Report speed</a>{% endif %}
+    <div class="card card-body mb-4">
+      <h2 class="h5">Speed over time <small class="text-body-secondary fs-6">(last {{ chart_days }} days, daily average)</small></h2>
+      {% if chart_data.labels|length >= 2 %}
+        <div style="position:relative; height:260px"><canvas id="speedChart"></canvas></div>
       {% else %}
-        <a class="btn btn-primary btn-sm" href="{% url 'login' %}?next={% url 'add_report' spot.pk %}">Log in to report</a>
+        <p class="text-body-secondary mb-0">Not enough data for a chart yet. It appears once reports exist on at least 2 different days.</p>
       {% endif %}
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2 gap-2">
+      <h2 class="h5 mb-0">Recent reports</h2>
+      <div class="d-flex gap-2">
+        {% if user.is_authenticated %}
+          {% if already_flagged %}
+            <button class="btn btn-outline-secondary btn-sm" disabled>Flagged as outdated ✓</button>
+          {% else %}
+            <form method="post" action="{% url 'flag_outdated' spot.pk %}">{% csrf_token %}
+              <button class="btn btn-outline-warning btn-sm" type="submit" title="Say this spot's WiFi info may no longer be true">⚠ Report as outdated</button>
+            </form>
+          {% endif %}
+          {% if already_reported %}<button class="btn btn-secondary btn-sm" disabled>Reported today ✓</button>
+          {% else %}<a class="btn btn-primary btn-sm" href="{% url 'add_report' spot.pk %}">⚡ Report speed</a>{% endif %}
+        {% else %}
+          <a class="btn btn-primary btn-sm" href="{% url 'login' %}?next={% url 'add_report' spot.pk %}">Log in to report</a>
+        {% endif %}
+      </div>
     </div>
     {% for r in reports %}
       <div class="card card-body mb-2">
         <div class="d-flex justify-content-between">
           <strong>⬇ {{ r.download_mbps }} / ⬆ {{ r.upload_mbps }} Mbps · {{ r.rating }}/5</strong>
-          <small class="text-muted">{{ r.created_at|date:"d M Y" }} by {{ r.user.username }}</small>
+          <small class="text-body-secondary">{{ r.created_at|date:"d M Y" }} by {{ r.user.username }}</small>
         </div>
         {% if r.comment %}<div class="small mt-1">{{ r.comment }}</div>{% endif %}
       </div>
     {% empty %}
-      <p class="text-muted">No reports yet.</p>
+      <p class="text-body-secondary">No reports yet.</p>
     {% endfor %}
   </div>
 
   <div class="col-lg-5">
     <div id="map" class="detail-map" style="height:280px"></div>
     <a class="btn btn-outline-primary btn-sm mt-2" href="https://www.openstreetmap.org/?mlat={{ spot.latitude }}&mlon={{ spot.longitude }}#map=17/{{ spot.latitude }}/{{ spot.longitude }}" target="_blank" rel="noopener">Open in OpenStreetMap</a>
-    <p class="small text-muted mt-3">Added by {{ spot.created_by.username|default:"a former member" }} on {{ spot.created_at|date:"d M Y" }}.</p>
+    <p class="small text-body-secondary mt-3">Added by {{ spot.created_by.username|default:"a former member" }} on {{ spot.created_at|date:"d M Y" }}.</p>
   </div>
 </div>
+
+{% if chart_data.labels|length >= 2 %}{{ chart_data|json_script:"chart-data" }}{% endif %}
+{% if celebrate %}<div id="celebrate" data-celebrate data-message="Report added. Thank you!" hidden></div>{% endif %}
 {% endblock %}
 {% block extra_js %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -67,4 +97,32 @@
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
   L.marker([{{ spot.latitude|stringformat:"f" }}, {{ spot.longitude|stringformat:"f" }}]).addTo(map);
 </script>
+{% if chart_data.labels|length >= 2 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  function chartTheme() {
+    const dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    Chart.defaults.color = dark ? '#cbd5e1' : '#475569';
+    Chart.defaults.borderColor = dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)';
+  }
+  chartTheme();
+  const cd = JSON.parse(document.getElementById('chart-data').textContent);
+  const speedChart = new Chart(document.getElementById('speedChart'), {
+    type: 'line',
+    data: {
+      labels: cd.labels,
+      datasets: [
+        {label: 'Download (Mbps)', data: cd.download, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.15)', fill: true, tension: .3},
+        {label: 'Upload (Mbps)', data: cd.upload, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.10)', fill: true, tension: .3}
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {y: {beginAtZero: true, title: {display: true, text: 'Mbps'}}},
+      plugins: {legend: {position: 'bottom'}}
+    }
+  });
+  window.addEventListener('themechange', () => { chartTheme(); speedChart.update(); });
+</script>
+{% endif %}
 {% endblock %}
