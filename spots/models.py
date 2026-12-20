@@ -8,7 +8,7 @@ from django.utils import timezone
 
 # --- Reliability score settings (kept in one place so they are easy to explain) ---
 RECENT_DAYS = 30        # only reports from the last 30 days count
-MIN_REPORTS = 3         # fewer than this -> "Unverified"
+MIN_REPORTS = 3         # fewer than this -> "Unrated"
 DECAY_DAYS = 10         # a report's weight halves when it is 10 days old
 SPEED_TARGET_MBPS = 50  # download speed that earns the full speed score
 OUTDATED_FLAG_THRESHOLD = 3  # this many 'outdated' flags (since the last report) -> warning badge
@@ -36,6 +36,11 @@ class Spot(models.Model):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="spots")
     created_at = models.DateTimeField(auto_now_add=True)
     is_approved = models.BooleanField(default=True, help_text="Untick to hide a spam spot without deleting it.")
+    is_verified = models.BooleanField(
+        default=False, help_text="Tick after an admin has visited or checked this place in person.")
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="verified_spots")
 
     class Meta:
         ordering = ["-created_at"]
@@ -58,12 +63,12 @@ class Spot(models.Model):
           2. Give each report a weight = 1 / (1 + age_in_days / 10), so newer reports count more.
           3. Weighted average download speed and weighted average rating.
           4. score = min(avg_download / 50, 1) * 60 + (avg_rating / 5) * 40   -> 0-100
-          5. Fewer than 3 recent reports -> "Unverified" (not enough evidence).
+          5. Fewer than 3 recent reports -> "Unrated" (not enough evidence).
         """
         reports = list(self.recent_reports())
         count = len(reports)
         if count < MIN_REPORTS:
-            return {"verified": False, "count": count, "score": None, "label": "Unverified", "bars": 0,
+            return {"verified": False, "count": count, "score": None, "label": "Unrated", "bars": 0,
                     "badge": "secondary", "avg_download": None, "avg_upload": None, "avg_rating": None}
 
         now = timezone.now()
@@ -91,6 +96,13 @@ class Spot(models.Model):
 
         return {"verified": True, "count": count, "score": score, "label": label, "badge": badge, "bars": bars,
                 "avg_download": round(avg_dl, 1), "avg_upload": round(avg_ul, 1), "avg_rating": round(avg_rating, 1)}
+
+    def set_verified(self, user, value=True):
+        """Mark the place as checked (or remove the mark), remembering who did it and when."""
+        self.is_verified = value
+        self.verified_at = timezone.now() if value else None
+        self.verified_by = user if value else None
+        self.save(update_fields=["is_verified", "verified_at", "verified_by"])
 
     # --- "Report as outdated" feature ---
     def _last_report_time(self):

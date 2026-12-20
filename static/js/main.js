@@ -1,4 +1,4 @@
-/* SignalSpot front-end behaviour: theme toggle, animations, small UX helpers. */
+/* Signal Spot front-end behaviour: theme toggle, animations, small UX helpers. */
 (function () {
   'use strict';
 

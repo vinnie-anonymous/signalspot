@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
-{% block title %}Add a WiFi spot · SignalSpot{% endblock %}
+{% block title %}Add a spot · {{ brand.name }}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-8">
-  <h1 class="h3 mb-3">Add a WiFi spot</h1>
-  <p class="text-body-secondary">Click the map to place the pin, or use your current location.</p>
+  <h1 class="h3 mb-3">Add a spot</h1>
+  <p class="text-body-secondary">Click the map to place the marker, or use your current location.</p>
   <div id="picker-map" class="mb-2"></div>
-  <button type="button" id="locate" class="btn btn-outline-primary btn-sm mb-3">📍 Use my location</button>
+  <button type="button" id="locate" class="btn btn-outline-primary btn-sm mb-3">Use my location</button>
   <form method="post" novalidate>{% csrf_token %}
     {{ form|crispy }}
     <button class="btn btn-primary" type="submit">Save spot</button>

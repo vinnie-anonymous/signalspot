@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}WiFi map · SignalSpot{% endblock %}
+{% block title %}WiFi map · {{ brand.name }}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
@@ -13,6 +13,7 @@
       <option value="">Free & paid</option><option value="free">Free</option><option value="paid">Paid</option>
     </select>
     <input id="f-speed" type="number" min="0" class="form-control form-control-sm" placeholder="Min Mbps" style="width:110px">
+    <div class="form-check d-flex align-items-center gap-1 mb-0"><input class="form-check-input mt-0" type="checkbox" id="f-verified"><label class="form-check-label small text-nowrap" for="f-verified">✔ Verified</label></div>
   </div>
 </div>
 
@@ -24,14 +25,14 @@
 <div class="small text-body-secondary mt-2">
   <span class="badge text-bg-success">Excellent</span> <span class="badge text-bg-primary">Good</span>
   <span class="badge text-bg-warning">Fair</span> <span class="badge text-bg-danger">Poor</span>
-  <span class="badge text-bg-secondary">Unverified</span>
-  <span class="ms-2">Pulsing ring = excellent · click a spot in the list to fly to it</span>
+  <span class="badge text-bg-secondary">Unrated</span>
+  <span class="ms-2">Pulsing marker: excellent rating. Select a spot in the list to centre the map on it.</span>
 </div>
 {% endblock %}
 {% block extra_js %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const COLORS = {Excellent: '#16a34a', Good: '#0284c7', Fair: '#f59e0b', Poor: '#dc2626', Unverified: '#94a3b8'};
+  const COLORS = {Excellent: '#16a34a', Good: '#0284c7', Fair: '#f59e0b', Poor: '#dc2626', Unrated: '#94a3b8'};
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const map = L.map('map').setView([20, 0], 2);
@@ -61,6 +62,7 @@
     const params = new URLSearchParams();
     const t = document.getElementById('f-type').value, p = document.getElementById('f-price').value, s = document.getElementById('f-speed').value;
     if (t) params.set('type', t); if (p) params.set('price', p); if (s) params.set('min_speed', s);
+    if (document.getElementById('f-verified').checked) params.set('verified', '1');
     showSkeleton();
     let data;
     try {
@@ -83,7 +85,7 @@
       // 1. Marker that "drops in", staggered by index
       const m = L.circleMarker([sp.lat, sp.lng], {radius: 11, color: '#fff', weight: 2, fillColor: color, fillOpacity: .95, className: 'marker-drop'});
       const speed = sp.avg_download ? `⬇ ${sp.avg_download} Mbps · score ${sp.score}` : 'Not enough reports yet';
-      m.bindPopup(`<strong>${esc(sp.name)}</strong><br>${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}<br>${speed}${sp.possibly_outdated ? '<br>⚠ Possibly outdated' : ''}<br><a href="${sp.url}">View details</a>`, {autoPan: false});
+      m.bindPopup(`<strong>${esc(sp.name)}</strong><br>${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}${sp.verified ? '<br>✔ Verified place' : ''}<br>${speed}${sp.possibly_outdated ? '<br>⚠ Possibly outdated' : ''}<br><a href="${sp.url}">View details</a>`, {autoPan: false});
       m.addTo(layer);
       if (!reduceMotion && m.getElement()) m.getElement().style.animationDelay = (i * 70) + 'ms';
       m.on('click', () => focusSpot(sp, m));
@@ -97,7 +99,7 @@
       const card = document.createElement('button');
       card.type = 'button'; card.className = 'map-card';
       card.innerHTML = `<span class="dot" style="background:${color}"></span>
-        <span class="flex-grow-1 text-start"><strong>${esc(sp.name)}</strong><br><small class="text-body-secondary">${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}</small></span>
+        <span class="flex-grow-1 text-start"><strong>${esc(sp.name)}${sp.verified ? ' <span class="verified-tick" title="Verified place">✔</span>' : ''}</strong><br><small class="text-body-secondary">${esc(sp.type)} · ${sp.is_free ? 'Free' : 'Paid'}</small></span>
         <span class="badge" style="background:${color}">${sp.score !== null ? sp.score : 'New'}</span>`;
       card.addEventListener('click', () => {
         listEl.querySelectorAll('.map-card.active').forEach(c => c.classList.remove('active'));
@@ -112,7 +114,7 @@
     });
     if (points.length && firstLoad) { map.fitBounds(points, {padding: [40, 40], maxZoom: 15}); firstLoad = false; }
   }
-  ['f-type', 'f-price', 'f-speed'].forEach(id => document.getElementById(id).addEventListener('change', load));
+  ['f-type', 'f-price', 'f-speed', 'f-verified'].forEach(id => document.getElementById(id).addEventListener('change', load));
   load();
 </script>
 {% endblock %}

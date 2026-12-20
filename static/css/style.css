@@ -1,30 +1,33 @@
-/* ===== SignalSpot theme: teal + amber on deep navy ===== */
+/* ===== Signal Spot theme: navy + turquoise + orange (sampled from the logo) ===== */
 :root {
-  --brand: #0f766e;
-  --brand-dark: #115e59;
-  --brand-glow: #2dd4bf;
-  --ink: #0b1b2b;
-  --accent: #f59e0b;
+  --brand: #1b2e4e;
+  --brand-dark: #16253f;
+  --brand-glow: #08cfc2;
+  --ink: #0c1625;
+  --accent: #fd5e3c;
+  --accent-light: #fd7b5f;
   --ring-track: #e2e8f0;
 
-  --bs-primary: #0f766e;
-  --bs-primary-rgb: 15, 118, 110;
+  --bs-primary: #1b2e4e;
+  --bs-primary-rgb: 27, 46, 78;
   --bs-success-rgb: 22, 163, 74;
   --bs-warning-rgb: 245, 158, 11;
   --bs-danger-rgb: 220, 38, 38;
   --bs-info-rgb: 2, 132, 199;
-  --bs-link-color: #0f766e;
-  --bs-link-color-rgb: 15, 118, 110;
-  --bs-link-hover-color: #115e59;
-  --bs-link-hover-color-rgb: 17, 94, 89;
+  --bs-link-color: #048078;
+  --bs-link-color-rgb: 4, 128, 120;
+  --bs-link-hover-color: #036862;
+  --bs-link-hover-color-rgb: 3, 104, 98;
   --bs-border-radius: .75rem;
   --bs-border-radius-lg: 1rem;
 }
 [data-bs-theme="dark"] {
+  --bs-primary: #08cfc2;
+  --bs-primary-rgb: 8, 207, 194;
   --ring-track: #2b3544;
-  --bs-link-color: #2dd4bf;
-  --bs-link-color-rgb: 45, 212, 191;
-  --bs-link-hover-color: #5eead4;
+  --bs-link-color: #08cfc2;
+  --bs-link-color-rgb: 8, 207, 194;
+  --bs-link-hover-color: #77e5dd;
   --bs-link-hover-color-rgb: 94, 234, 212;
 }
 
@@ -37,28 +40,28 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .navbar-brand, .stat {
 /* ----- Buttons ----- */
 .btn { border-radius: .65rem; font-weight: 500; }
 .btn-primary {
-  --bs-btn-bg: #0f766e; --bs-btn-border-color: #0f766e;
-  --bs-btn-hover-bg: #115e59; --bs-btn-hover-border-color: #115e59;
-  --bs-btn-active-bg: #134e4a; --bs-btn-active-border-color: #134e4a;
-  --bs-btn-disabled-bg: #0f766e; --bs-btn-disabled-border-color: #0f766e;
-  --bs-btn-focus-shadow-rgb: 15, 118, 110;
+  --bs-btn-bg: #1b2e4e; --bs-btn-border-color: #1b2e4e;
+  --bs-btn-hover-bg: #16253f; --bs-btn-hover-border-color: #16253f;
+  --bs-btn-active-bg: #111e33; --bs-btn-active-border-color: #111e33;
+  --bs-btn-disabled-bg: #1b2e4e; --bs-btn-disabled-border-color: #1b2e4e;
+  --bs-btn-focus-shadow-rgb: 27, 46, 78;
 }
 .btn-outline-primary {
-  --bs-btn-color: #0f766e; --bs-btn-border-color: #0f766e;
-  --bs-btn-hover-bg: #0f766e; --bs-btn-hover-border-color: #0f766e;
-  --bs-btn-active-bg: #115e59; --bs-btn-active-border-color: #115e59;
-  --bs-btn-focus-shadow-rgb: 15, 118, 110;
+  --bs-btn-color: #1b2e4e; --bs-btn-border-color: #1b2e4e;
+  --bs-btn-hover-bg: #1b2e4e; --bs-btn-hover-border-color: #1b2e4e;
+  --bs-btn-active-bg: #16253f; --bs-btn-active-border-color: #16253f;
+  --bs-btn-focus-shadow-rgb: 27, 46, 78;
 }
-[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #2dd4bf; --bs-btn-border-color: #2dd4bf; --bs-btn-hover-color: #0b1b2b; --bs-btn-hover-bg: #2dd4bf; }
-.form-control:focus, .form-select:focus { border-color: #14b8a6; box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .25); }
-.form-check-input:checked { background-color: #0f766e; border-color: #0f766e; }
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #08cfc2; --bs-btn-border-color: #08cfc2; --bs-btn-hover-color: #0c1625; --bs-btn-hover-bg: #08cfc2; }
+.form-control:focus, .form-select:focus { border-color: #08cfc2; box-shadow: 0 0 0 .2rem rgba(8, 207, 194, .25); }
+.form-check-input:checked { background-color: #1b2e4e; border-color: #1b2e4e; }
 
 /* "Good" keeps a blue so it differs from the teal brand colour */
 .text-bg-primary { background-color: #0284c7 !important; color: #fff !important; }
 
 /* ----- Navbar ----- */
 .site-nav {
-  background: rgba(11, 27, 43, .94);
+  background: rgba(12, 22, 37, .94);
   backdrop-filter: blur(10px);
   transition: box-shadow .25s ease;
 }
@@ -67,7 +70,7 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .navbar-brand, .stat {
 .site-nav .nav-link:hover, .site-nav .nav-link.active { color: #fff; }
 .site-nav .nav-link.active::after {
   content: ""; position: absolute; left: .5rem; right: .5rem; bottom: 2px; height: 2px;
-  background: var(--brand-glow); border-radius: 2px;
+  background: var(--accent-light); border-radius: 2px;
 }
 .brand-logo { color: var(--brand-glow); margin-right: .35rem; vertical-align: -6px; }
 #theme-toggle { width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 50%; line-height: 1; }
@@ -76,21 +79,21 @@ h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5, .navbar-brand, .stat {
 .hero {
   position: relative; overflow: hidden; color: #fff; border-radius: 1.5rem; padding: 3.5rem 1.5rem;
   background:
-    radial-gradient(900px 400px at 85% 110%, rgba(45, 212, 191, .28), transparent 60%),
-    radial-gradient(600px 300px at 0% 0%, rgba(245, 158, 11, .18), transparent 60%),
-    linear-gradient(135deg, #0b1b2b 0%, #0f3d4a 100%);
+    radial-gradient(900px 400px at 85% 110%, rgba(8, 207, 194, .28), transparent 60%),
+    radial-gradient(600px 300px at 0% 0%, rgba(253, 94, 60, .14), transparent 60%),
+    linear-gradient(135deg, #0c1625 0%, #14354b 100%);
 }
 .hero > * { position: relative; z-index: 1; }
-.rotator { display: inline-block; color: var(--brand-glow); transition: opacity .3s ease, transform .3s ease; }
+.rotator { display: inline-block; color: var(--accent-light); transition: opacity .3s ease, transform .3s ease; }
 .rotator.out { opacity: 0; transform: translateY(10px); }
 .hero .search-pill { border-radius: 999px; padding-left: 1.4rem; border: 0; }
 .hero .btn-light.search-btn { border-radius: 999px; padding-left: 1.6rem; padding-right: 1.6rem; font-weight: 600; }
-.hero .stat { font-size: 2rem; font-weight: 700; color: var(--brand-glow); line-height: 1; }
+.hero .stat { font-size: 2rem; font-weight: 700; color: var(--accent-light); line-height: 1; }
 .hero small { color: rgba(255, 255, 255, .7); }
 
 .signal-rings { position: absolute; right: -70px; bottom: -70px; width: 360px; height: 360px; pointer-events: none; z-index: 0 !important; }
 .signal-rings span {
-  position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(45, 212, 191, .45);
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(8, 207, 194, .45);
   opacity: 0; transform: scale(.2); animation: pulse-ring 4s ease-out infinite;
 }
 .signal-rings span:nth-child(2) { animation-delay: 1.3s; }
@@ -222,7 +225,7 @@ footer.site-footer { border-top: 1px solid var(--bs-border-color); }
   background: none; border: 0; padding: 0 .1rem; font-size: 2.4rem; line-height: 1; cursor: pointer;
   color: var(--ring-track); transition: color .15s ease, transform .15s ease;
 }
-.star.on { color: #f59e0b; text-shadow: 0 0 .6rem rgba(245, 158, 11, .35); }
+.star.on { color: var(--accent-light); text-shadow: 0 0 .6rem rgba(253, 123, 95, .4); }
 .star:hover { transform: scale(1.18); }
 .star:focus-visible { outline: 2px solid var(--brand-glow); outline-offset: 2px; border-radius: .4rem; }
 .star.pop { animation: star-pop .4s cubic-bezier(.34, 1.56, .64, 1); }
@@ -235,7 +238,7 @@ footer.site-footer { border-top: 1px solid var(--bs-border-color); }
 /* ===== Extra 3: hero cursor glow ===== */
 .hero > .hero-glow {
   position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .4s ease;
-  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(45, 212, 191, .26), transparent 65%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(8, 207, 194, .26), transparent 65%);
 }
 .hero:hover > .hero-glow { opacity: 1; }
 
@@ -272,3 +275,43 @@ footer.site-footer { border-top: 1px solid var(--bs-border-color); }
   object-fit: cover; opacity: .6; pointer-events: none;
 }
 .hero h1, .hero .lead { text-shadow: 0 2px 16px rgba(0, 0, 0, .55); }
+
+/* ===== Verified place badge (turquoise) ===== */
+.verified-badge { background: var(--brand-glow); color: var(--ink); }
+.verified-tick { color: #048078; font-size: .85em; }
+[data-bs-theme="dark"] .verified-badge { background: var(--brand-glow); color: var(--ink); }
+[data-bs-theme="dark"] .verified-tick { color: var(--brand-glow); }
+
+/* ===== Brand: logo badge and wordmark ===== */
+.brand-badge {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 42px; height: 42px; background: #fff; border-radius: 12px;
+  box-shadow: 0 0 0 2px rgba(8, 207, 194, .6);
+}
+.brand-badge img { width: 32px; height: 32px; display: block; }
+.brand-text { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: .01em; color: #fff; }
+.brand-accent { color: var(--accent-light); }
+.auth-logo { display: block; margin: 0 auto 1.25rem; width: 60%; max-width: 210px; background: #fff; border-radius: 1rem; padding: .5rem; }
+
+/* ===== Numbered steps on the home page ===== */
+.step-num {
+  width: 3rem; height: 3rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font: 700 1.25rem 'Space Grotesk', sans-serif; color: #fff; background: var(--brand);
+  box-shadow: 0 0 0 .3rem rgba(var(--bs-primary-rgb), .15); margin-bottom: .75rem;
+}
+[data-bs-theme="dark"] .step-num { background: var(--brand-glow); color: var(--ink); }
+
+/* ===== Dark mode: navy buttons would vanish on a navy page, so buttons switch to turquoise ===== */
+[data-bs-theme="dark"] .btn-primary {
+  --bs-btn-color: #0c1625; --bs-btn-bg: #08cfc2; --bs-btn-border-color: #08cfc2;
+  --bs-btn-hover-color: #0c1625; --bs-btn-hover-bg: #77e5dd; --bs-btn-hover-border-color: #77e5dd;
+  --bs-btn-active-color: #0c1625; --bs-btn-active-bg: #77e5dd; --bs-btn-active-border-color: #77e5dd;
+  --bs-btn-disabled-color: #0c1625; --bs-btn-disabled-bg: #08cfc2; --bs-btn-disabled-border-color: #08cfc2;
+  --bs-btn-focus-shadow-rgb: 8, 207, 194;
+}
+[data-bs-theme="dark"] .form-check-input:checked { background-color: #08cfc2; border-color: #08cfc2; }
+
+/* ===== Clickable step cards on the home page ===== */
+.step-card { border-radius: 1rem; border: 1px solid var(--bs-border-color); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.step-card:hover { transform: translateY(-4px); box-shadow: 0 .9rem 1.6rem rgba(0, 0, 0, .14); border-color: var(--brand-glow); }
+.step-card .btn { align-self: center; }

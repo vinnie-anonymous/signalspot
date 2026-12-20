@@ -1,4 +1,4 @@
-"""SignalSpot settings. Secrets and deployment options come from environment variables."""
+"""Signal Spot settings. Secrets and deployment options come from environment variables."""
 import os
 from pathlib import Path
 
@@ -48,6 +48,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "spots.context_processors.branding",
             ],
         },
     },
@@ -103,3 +104,17 @@ if not DEBUG:
 
 # Lets map tile servers (OpenStreetMap) see which site is asking, otherwise they return "403 Access blocked"
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+
+# ---- Branding: names and wording shown on the site. Edit these to change the text everywhere. ----
+BRANDING = {
+    "name": "Signal Spot",
+    "name_first": "Signal",
+    "name_second": "Spot",
+    "tagline": "Dependable WiFi, measured and mapped.",
+    "description": "Community speed reports and in-person verification for WiFi venues.",
+    "hero_title": "Find dependable WiFi in",
+    "hero_words": "cafes,libraries,campuses,co-working spaces,hotel lounges",
+    "hero_lead": "Speed reports from real users and places verified in person, so you can plan your work and study with confidence.",
+    "footer": "TechWave Developers internship project",
+}

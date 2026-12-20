@@ -1,4 +1,4 @@
-/* SignalSpot special effects: speed gauge, signal bars, success celebration. */
+/* Signal Spot special effects: speed gauge, signal bars, success celebration. */
 (function () {
   'use strict';
 
@@ -36,7 +36,7 @@
       if (!(raw > 0)) {
         fill.style.strokeDashoffset = ARC;
         fill.style.stroke = '#94a3b8';
-        labelEl.textContent = 'Type your download speed below';
+        labelEl.textContent = 'Enter your download speed below';
         labelEl.style.color = '';
         warnEl.hidden = true;
         tweenNumber(shown, 0); shown = 0;
@@ -50,8 +50,8 @@
       tweenNumber(shown, raw); shown = raw;
 
       // Typo guard: this is advice only, the server still enforces the real limit (1000 Mbps).
-      if (raw > 1000) { warnEl.textContent = '⚠ The maximum accepted speed is 1000 Mbps.'; warnEl.hidden = false; }
-      else if (raw > 300) { warnEl.textContent = '⚠ That is unusually fast for public WiFi. Please double-check the number.'; warnEl.hidden = false; }
+      if (raw > 1000) { warnEl.textContent = 'The maximum accepted speed is 1000 Mbps.'; warnEl.hidden = false; }
+      else if (raw > 300) { warnEl.textContent = 'This figure is unusually high for public WiFi. Please check it.'; warnEl.hidden = false; }
       else { warnEl.hidden = true; }
     }
 
@@ -85,7 +85,7 @@
     canvas.height = window.innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const colors = ['#2dd4bf', '#0f766e', '#f59e0b', '#16a34a', '#0284c7', '#f472b6'];
+    const colors = ['#08cfc2', '#1b2e4e', '#fd5e3c', '#fd7b5f', '#77e5dd', '#0284c7'];
     const pieces = Array.from({ length: 140 }, () => ({
       x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
       y: window.innerHeight * 0.45,
@@ -163,7 +163,7 @@
         s.classList.toggle('on', idx < n);
         s.setAttribute('aria-checked', String(idx + 1 === selected()));
       });
-      caption.textContent = n ? n + ' / 5 · ' + words[n] : 'Tap a star to rate';
+      caption.textContent = n ? n + ' / 5 · ' + words[n] : 'Select a star rating';
     }
     function choose(n) {
       ratingSelect.value = String(n);

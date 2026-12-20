@@ -3,7 +3,7 @@
 **Files:** `static/css/style.css`, `static/js/main.js`, `templates/base.html`, `home.html`, `spots/_card.html`, `spot_detail.html`, `map.html`, `spot_list.html`
 
 ## Design
-- Palette: deep navy + teal brand colour + amber accent. Change it in one place: the `:root` variables at the top of `style.css`.
+- Palette: navy, turquoise and orange, sampled from the logo (see `docs/BRANDING.md`). Change it in one place: the `:root` variables at the top of `style.css`.
 - Fonts: Space Grotesk (headings) and Inter (body) from Google Fonts, with system-font fallbacks.
 - Custom SVG logo in the navbar and an emoji favicon.
 - Bootstrap's blue is replaced by overriding its CSS variables (`--bs-primary`, button variables, etc.), so the same Bootstrap classes now use the new brand.

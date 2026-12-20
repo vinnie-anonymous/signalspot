@@ -16,7 +16,7 @@ class SpotForm(forms.ModelForm):
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
         if len(name) < 3:
-            raise forms.ValidationError("Please enter a proper name (at least 3 characters).")
+            raise forms.ValidationError("Enter a spot name of at least 3 characters.")
         return name
 
     def clean(self):
@@ -25,7 +25,7 @@ class SpotForm(forms.ModelForm):
         if name and address and Spot.objects.filter(name__iexact=name, address__iexact=address).exists():
             raise forms.ValidationError("This spot has already been added.")
         if cleaned.get("is_free") is False and not cleaned.get("price_info"):
-            self.add_error("price_info", "Please describe how much it costs.")
+            self.add_error("price_info", "Describe how much it costs.")
         return cleaned
 
 
@@ -54,5 +54,5 @@ class ReportForm(forms.ModelForm):
         if self.user and self.spot:
             today = timezone.localdate()
             if Report.objects.filter(user=self.user, spot=self.spot, created_at__date=today).exists():
-                raise forms.ValidationError("You already reported this spot today. Come back tomorrow!")
+                raise forms.ValidationError("You have already submitted a report for this spot today. You can report again tomorrow.")
         return cleaned

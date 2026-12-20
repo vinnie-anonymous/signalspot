@@ -3,6 +3,7 @@ from statistics import mean
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Q
 from django.http import JsonResponse
@@ -60,6 +61,8 @@ def _apply_filters(params, qs):
         qs = qs.filter(is_free=False)
     if params.get("outlets") == "1":
         qs = qs.filter(has_outlets=True)
+    if params.get("verified") == "1":
+        qs = qs.filter(is_verified=True)
     try:
         min_speed = float(params.get("min_speed", ""))
         qs = qs.filter(avg_dl__gte=min_speed)
@@ -154,14 +157,26 @@ def spot_detail(request, pk):
 
 @login_required
 @require_POST
+def toggle_verified(request, pk):
+    """Staff only: mark a place as checked in person (or remove the mark)."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    spot = get_object_or_404(Spot, pk=pk, is_approved=True)
+    spot.set_verified(request.user, not spot.is_verified)
+    messages.success(request, "Spot marked as verified." if spot.is_verified else "Verified mark removed.")
+    return redirect(spot)
+
+
+@login_required
+@require_POST
 def flag_outdated(request, pk):
     spot = get_object_or_404(Spot, pk=pk, is_approved=True)
     if spot.user_has_flagged(request.user):
-        messages.info(request, "You already flagged this spot. A new report will reset the flags.")
+        messages.info(request, "You have already flagged this spot. A new speed report resets the flags.")
     else:
         OutdatedFlag.objects.update_or_create(
             spot=spot, user=request.user, defaults={"created_at": timezone.now()})
-        messages.success(request, "Thanks! Your flag helps keep the info honest.")
+        messages.success(request, "Your flag has been recorded. Thank you.")
     return redirect(spot)
 
 
@@ -172,7 +187,7 @@ def add_spot(request):
         spot = form.save(commit=False)
         spot.created_by = request.user
         spot.save()
-        messages.success(request, "Spot added! Now be the first to report its speed.")
+        messages.success(request, "Spot added. You can now submit its first speed report.")
         return redirect("add_report", pk=spot.pk)
     return render(request, "spots/spot_form.html", {"form": form})
 
@@ -186,7 +201,7 @@ def add_report(request, pk):
         report.spot = spot
         report.user = request.user
         report.save()
-        messages.success(request, "Thanks! Your report has been added.")
+        messages.success(request, "Your report has been recorded. Thank you.")
         request.session["celebrate_report"] = True  # the spot page shows confetti once
         return redirect(spot)
     return render(request, "spots/report_form.html", {"form": form, "spot": spot})
@@ -206,6 +221,6 @@ def spots_api(request):
             "id": s.pk, "name": s.name, "type": s.get_spot_type_display(), "address": s.address,
             "lat": s.latitude, "lng": s.longitude, "is_free": s.is_free, "has_outlets": s.has_outlets,
             "score": rel["score"], "label": rel["label"], "avg_download": rel["avg_download"],
-            "reports": rel["count"], "possibly_outdated": s.is_possibly_outdated(), "url": s.get_absolute_url(),
+            "reports": rel["count"], "verified": s.is_verified, "possibly_outdated": s.is_possibly_outdated(), "url": s.get_absolute_url(),
         })
     return JsonResponse({"count": len(data), "spots": data})

@@ -24,13 +24,13 @@ W, H = 1280, 640          # video size
 FPS = 24
 SECONDS = 10              # loop length
 N_NODES = 44              # ordinary devices
-N_HUBS = 5                # routers (amber, with pulsing rings; max 5 fixed spots)
+N_HUBS = 5                # routers (orange, with pulsing rings; max 5 fixed spots)
 MAX_LINK = 230            # longest link drawn, in pixels
 SEED = 11
-TEAL = (45, 212, 191)     # RGB
-MINT = (190, 255, 245)
-AMBER = (245, 158, 11)
-NAVY_A, NAVY_B = (8, 20, 33), (14, 62, 74)
+TURQUOISE = (8, 207, 194)    # RGB, sampled from the logo
+MINT = (190, 255, 250)
+ORANGE = (253, 94, 60)
+DEEP_A, DEEP_B = (9, 17, 31), (22, 50, 86)   # background gradient: deep navy
 CRF = "29"                # video quality: lower = better and bigger
 # -------------------------------------------------------------------------------
 
@@ -42,10 +42,10 @@ rng = random.Random(SEED)
 
 
 def make_background():
-    """Diagonal navy-to-teal gradient with a soft vignette."""
+    """Diagonal deep-navy gradient with a soft vignette."""
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     t = np.clip((x / W) * 0.55 + (y / H) * 0.45, 0, 1)[..., None]
-    bg = np.array(NAVY_A, np.float32) * (1 - t) + np.array(NAVY_B, np.float32) * t
+    bg = np.array(DEEP_A, np.float32) * (1 - t) + np.array(DEEP_B, np.float32) * t
     d = np.sqrt(((x - W / 2) / (W / 2)) ** 2 + ((y - H / 2) / (H / 2)) ** 2)[..., None]
     return np.clip(bg * (1.08 - 0.35 * np.clip(d, 0, 1.2)), 0, 255)
 
@@ -112,7 +112,7 @@ packets = []
 for _ in range(38):
     a, b = rng.choice(edges)
     packets.append({"a": a, "b": b, "u0": rng.random(), "laps": rng.choice([1, 1, 2]),
-                    "dir": rng.choice([1, -1]), "color": rng.choice([MINT, MINT, TEAL, AMBER])})
+                    "dir": rng.choice([1, -1]), "color": rng.choice([MINT, MINT, TURQUOISE, ORANGE])})
 
 
 def scale(color, k):
@@ -128,7 +128,7 @@ def render(f):
         pa, pb = pos[a], pos[b]
         length = math.dist(pa, pb)
         k = max(0.18, 0.55 - length / 700)       # long links fade out
-        cv2.line(layer, (int(pa[0]), int(pa[1])), (int(pb[0]), int(pb[1])), scale(TEAL, k), 1, cv2.LINE_AA)
+        cv2.line(layer, (int(pa[0]), int(pa[1])), (int(pb[0]), int(pb[1])), scale(TURQUOISE, k), 1, cv2.LINE_AA)
 
     # Pulsing signal rings around the routers (3 pulses per loop, 1/3 of the loop apart)
     for h in range(N_HUBS):
@@ -136,7 +136,7 @@ def render(f):
         for p in range(3):
             phase = ((f / FRAMES) * 3 + p / 3 + h * 0.17) % 1.0
             radius = int(10 + phase * 120)
-            cv2.circle(layer, (cx, cy), radius, scale(AMBER, (1 - phase) ** 1.8 * 0.6), 2, cv2.LINE_AA)
+            cv2.circle(layer, (cx, cy), radius, scale(ORANGE, (1 - phase) ** 1.8 * 0.6), 2, cv2.LINE_AA)
 
     # Packets (a bright head with a short fading tail)
     for pk in packets:
@@ -150,8 +150,8 @@ def render(f):
     # Nodes
     for n, (x, y) in zip(nodes, pos):
         if n.hub:
-            cv2.circle(layer, (int(x), int(y)), int(n.size + 3), scale(AMBER, 0.35), -1, cv2.LINE_AA)
-            cv2.circle(layer, (int(x), int(y)), int(n.size), AMBER, -1, cv2.LINE_AA)
+            cv2.circle(layer, (int(x), int(y)), int(n.size + 3), scale(ORANGE, 0.35), -1, cv2.LINE_AA)
+            cv2.circle(layer, (int(x), int(y)), int(n.size), ORANGE, -1, cv2.LINE_AA)
             cv2.circle(layer, (int(x), int(y)), 2, (255, 244, 214), -1, cv2.LINE_AA)
         else:
             cv2.circle(layer, (int(x), int(y)), int(round(n.size)), MINT, -1, cv2.LINE_AA)

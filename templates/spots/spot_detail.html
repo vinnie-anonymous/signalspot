@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ spot.name }} · SignalSpot{% endblock %}
+{% block title %}{{ spot.name }} · {{ brand.name }}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'spot_list' %}">Spots</a></li><li class="breadcrumb-item active">{{ spot.name }}</li></ol></nav>
@@ -16,12 +16,25 @@
     </div>
 
     <div class="mb-3">
+      {% if spot.is_verified %}<span class="badge verified-badge fs-6" title="Visited and checked by a {{ brand.name }} admin">✔ Verified place</span>{% endif %}
       <span class="badge text-bg-{{ rel.badge }} fs-6">{{ rel.label }}</span>
       <span class="badge text-bg-light border fs-6">{% if spot.is_free %}Free WiFi{% else %}Paid: {{ spot.price_info }}{% endif %}</span>
-      {% if spot.has_outlets %}<span class="badge text-bg-light border fs-6">🔌 Power outlets</span>{% endif %}
+      {% if spot.has_outlets %}<span class="badge text-bg-light border fs-6">Power outlets</span>{% endif %}
       {% if possibly_outdated %}<span class="badge text-bg-warning fs-6">⚠ Possibly outdated</span>{% endif %}
     </div>
 
+    {% if spot.is_verified %}
+    <p class="small text-body-secondary">✔ Checked in person by {{ spot.verified_by.username|default:"an admin" }}{% if spot.verified_at %} on {{ spot.verified_at|date:"d M Y" }}{% endif %}.</p>
+    {% endif %}
+    {% if user.is_staff %}
+    <form method="post" action="{% url 'toggle_verified' spot.pk %}" class="mb-3">{% csrf_token %}
+      {% if spot.is_verified %}
+        <button class="btn btn-outline-secondary btn-sm" type="submit">Remove verified mark</button>
+      {% else %}
+        <button class="btn btn-success btn-sm" type="submit">✔ Mark as verified (checked in person)</button>
+      {% endif %}
+    </form>
+    {% endif %}
     {% if possibly_outdated %}
     <div class="alert alert-warning">
       <strong>This info may be out of date.</strong> {{ flag_threshold }} or more people flagged it since the last speed report.
@@ -37,7 +50,7 @@
     </div>
     <p class="small text-body-secondary">Based on {{ rel.count }} report{{ rel.count|pluralize }} from the last 30 days. Newer reports count more.</p>
     {% else %}
-    <div class="alert alert-secondary">Unverified: {{ rel.count }} recent report{{ rel.count|pluralize }}. At least 3 reports from the last 30 days are needed for a score.</div>
+    <div class="alert alert-secondary">Not rated yet: {{ rel.count }} recent report{{ rel.count|pluralize }}. At least 3 reports from the last 30 days are needed for a score.</div>
     {% endif %}
 
     <div class="card card-body mb-4">
@@ -45,7 +58,7 @@
       {% if chart_data.labels|length >= 2 %}
         <div style="position:relative; height:260px"><canvas id="speedChart"></canvas></div>
       {% else %}
-        <p class="text-body-secondary mb-0">Not enough data for a chart yet. It appears once reports exist on at least 2 different days.</p>
+        <p class="text-body-secondary mb-0">Not enough data to chart yet. A chart is shown once reports exist for at least two different days.</p>
       {% endif %}
     </div>
 
@@ -54,16 +67,16 @@
       <div class="d-flex gap-2">
         {% if user.is_authenticated %}
           {% if already_flagged %}
-            <button class="btn btn-outline-secondary btn-sm" disabled>Flagged as outdated ✓</button>
+            <button class="btn btn-outline-secondary btn-sm" disabled>Flagged as outdated</button>
           {% else %}
             <form method="post" action="{% url 'flag_outdated' spot.pk %}">{% csrf_token %}
-              <button class="btn btn-outline-warning btn-sm" type="submit" title="Say this spot's WiFi info may no longer be true">⚠ Report as outdated</button>
+              <button class="btn btn-outline-warning btn-sm" type="submit" title="Say this spot's WiFi info may no longer be true">Report as outdated</button>
             </form>
           {% endif %}
-          {% if already_reported %}<button class="btn btn-secondary btn-sm" disabled>Reported today ✓</button>
-          {% else %}<a class="btn btn-primary btn-sm" href="{% url 'add_report' spot.pk %}">⚡ Report speed</a>{% endif %}
+          {% if already_reported %}<button class="btn btn-secondary btn-sm" disabled>Reported today</button>
+          {% else %}<a class="btn btn-primary btn-sm" href="{% url 'add_report' spot.pk %}">Submit speed report</a>{% endif %}
         {% else %}
-          <a class="btn btn-primary btn-sm" href="{% url 'login' %}?next={% url 'add_report' spot.pk %}">Log in to report</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'login' %}?next={% url 'add_report' spot.pk %}">Log in to submit a report</a>
         {% endif %}
       </div>
     </div>
@@ -112,8 +125,8 @@
     data: {
       labels: cd.labels,
       datasets: [
-        {label: 'Download (Mbps)', data: cd.download, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.15)', fill: true, tension: .3},
-        {label: 'Upload (Mbps)', data: cd.upload, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,.10)', fill: true, tension: .3}
+        {label: 'Download (Mbps)', data: cd.download, borderColor: '#0cafab', backgroundColor: 'rgba(12,175,171,.15)', fill: true, tension: .3},
+        {label: 'Upload (Mbps)', data: cd.upload, borderColor: '#fd5e3c', backgroundColor: 'rgba(253,94,60,.12)', fill: true, tension: .3}
       ]
     },
     options: {

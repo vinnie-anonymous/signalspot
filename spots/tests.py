@@ -1,3 +1,4 @@
+import re
 import os
 from datetime import timedelta
 
@@ -26,12 +27,12 @@ class ReliabilityTests(TestCase):
         self.users = [User.objects.create_user(f"u{i}", password="pw12345!x") for i in range(4)]
         self.spot = make_spot()
 
-    def test_unverified_with_few_reports(self):
+    def test_unrated_with_few_reports(self):
         make_report(self.spot, self.users[0])
         make_report(self.spot, self.users[1])
         rel = self.spot.reliability()
         self.assertFalse(rel["verified"])
-        self.assertEqual(rel["label"], "Unverified")
+        self.assertEqual(rel["label"], "Unrated")
 
     def test_verified_with_three_reports(self):
         for u in self.users[:3]:
@@ -233,7 +234,7 @@ class EffectsTests(TestCase):
         self.spot = make_spot()
 
     def test_signal_bars_levels(self):
-        self.assertEqual(self.spot.reliability()["bars"], 0)  # unverified
+        self.assertEqual(self.spot.reliability()["bars"], 0)  # unrated
         users = [User.objects.create_user(f"b{i}", password="pw12345!x") for i in range(3)]
         for u in users:
             make_report(self.spot, u, dl=60, rating=5)
@@ -348,3 +349,146 @@ class ClearDemoDataTests(TestCase):
         User.objects.create_superuser("amina", "a@example.com", "pw12345!x")
         call_command("clear_demo_data", "--yes", verbosity=0)
         self.assertTrue(User.objects.filter(username="amina").exists())
+
+
+class VerifiedPlaceTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser("boss", "b@example.com", "pw12345!x")
+        self.user = User.objects.create_user("regular", password="pw12345!x")
+        self.spot = make_spot(name="Checked Cafe", address="a")
+        self.other = make_spot(name="Unchecked Cafe", address="b")
+
+    def test_new_spots_are_not_verified(self):
+        self.assertFalse(self.spot.is_verified)
+        self.assertNotContains(self.client.get(self.spot.get_absolute_url()), "Verified place")
+
+    def test_set_verified_records_who_and_when(self):
+        self.spot.set_verified(self.admin, True)
+        self.spot.refresh_from_db()
+        self.assertTrue(self.spot.is_verified)
+        self.assertEqual(self.spot.verified_by, self.admin)
+        self.assertIsNotNone(self.spot.verified_at)
+        self.spot.set_verified(self.admin, False)
+        self.spot.refresh_from_db()
+        self.assertFalse(self.spot.is_verified)
+        self.assertIsNone(self.spot.verified_by)
+        self.assertIsNone(self.spot.verified_at)
+
+    def test_staff_can_toggle_from_the_spot_page(self):
+        self.client.login(username="boss", password="pw12345!x")
+        self.assertContains(self.client.get(self.spot.get_absolute_url()), "Mark as verified")
+        self.client.post(reverse("toggle_verified", args=[self.spot.pk]))
+        self.spot.refresh_from_db()
+        self.assertTrue(self.spot.is_verified)
+        self.assertContains(self.client.get(self.spot.get_absolute_url()), "Verified place")
+        self.client.post(reverse("toggle_verified", args=[self.spot.pk]))
+        self.spot.refresh_from_db()
+        self.assertFalse(self.spot.is_verified)
+
+    def test_regular_users_cannot_verify(self):
+        self.client.login(username="regular", password="pw12345!x")
+        self.assertNotContains(self.client.get(self.spot.get_absolute_url()), "Mark as verified")
+        resp = self.client.post(reverse("toggle_verified", args=[self.spot.pk]))
+        self.assertEqual(resp.status_code, 403)
+        self.spot.refresh_from_db()
+        self.assertFalse(self.spot.is_verified)
+
+    def test_anonymous_and_get_requests_are_refused(self):
+        resp = self.client.post(reverse("toggle_verified", args=[self.spot.pk]))
+        self.assertEqual(resp.status_code, 302)  # sent to login
+        self.client.login(username="boss", password="pw12345!x")
+        self.assertEqual(self.client.get(reverse("toggle_verified", args=[self.spot.pk])).status_code, 405)
+
+    def test_admin_actions(self):
+        self.client.login(username="boss", password="pw12345!x")
+        url = reverse("admin:spots_spot_changelist")
+        self.client.post(url, {"action": "mark_verified", "_selected_action": [self.spot.pk]})
+        self.spot.refresh_from_db()
+        self.assertTrue(self.spot.is_verified)
+        self.assertEqual(self.spot.verified_by, self.admin)
+        self.client.post(url, {"action": "remove_verified", "_selected_action": [self.spot.pk]})
+        self.spot.refresh_from_db()
+        self.assertFalse(self.spot.is_verified)
+
+    def test_verified_filter_and_api(self):
+        self.spot.set_verified(self.admin, True)
+        resp = self.client.get(reverse("spot_list"), {"verified": "1"})
+        self.assertEqual([s.name for s in resp.context["page"]], ["Checked Cafe"])
+        data = self.client.get(reverse("spots_api"), {"verified": "1"}).json()
+        self.assertEqual([s["name"] for s in data["spots"]], ["Checked Cafe"])
+        self.assertTrue(data["spots"][0]["verified"])
+        everything = self.client.get(reverse("spots_api")).json()
+        self.assertEqual(everything["count"], 2)
+
+    def test_badge_on_cards(self):
+        self.spot.set_verified(self.admin, True)
+        self.assertContains(self.client.get(reverse("spot_list")), 'class="badge verified-badge"', count=1)
+
+    def test_score_label_renamed_so_it_cannot_clash(self):
+        self.assertEqual(self.other.reliability()["label"], "Unrated")
+
+
+from django.conf import settings
+from django.test import override_settings
+
+
+class BrandingTests(TestCase):
+    def test_logo_files_exist(self):
+        from django.contrib.staticfiles import finders
+        for name in ("logo-icon.png", "logo-full.png", "favicon.png", "favicon.ico", "apple-touch-icon.png"):
+            self.assertIsNotNone(finders.find("img/" + name), name)
+
+    def test_home_uses_brand_name_logo_and_favicon(self):
+        resp = self.client.get(reverse("home"))
+        self.assertContains(resp, "img/logo-icon.png")
+        self.assertContains(resp, "img/favicon.png")
+        self.assertContains(resp, settings.BRANDING["tagline"])
+        self.assertContains(resp, settings.BRANDING["hero_lead"])
+
+    def test_wording_comes_from_settings(self):
+        custom = {**settings.BRANDING, "name": "Acme WiFi", "name_first": "Acme", "name_second": "WiFi",
+                  "tagline": "A custom tagline.", "hero_words": "gyms,parks"}
+        with override_settings(BRANDING=custom):
+            resp = self.client.get(reverse("home"))
+        self.assertContains(resp, "Acme")
+        self.assertContains(resp, "A custom tagline.")
+        self.assertContains(resp, 'data-words="gyms,parks"')
+        self.assertContains(resp, ">gyms</span>")      # first rotating word is shown before JavaScript runs
+
+    def test_login_page_shows_full_logo(self):
+        self.assertContains(self.client.get(reverse("login")), "img/logo-full.png")
+
+    def test_palette_matches_the_logo(self):
+        from django.contrib.staticfiles import finders
+        css = open(finders.find("css/style.css")).read()
+        self.assertIn("--brand: #1b2e4e", css)        # navy from the logo
+        self.assertIn("--brand-glow: #08cfc2", css)   # turquoise from the logo
+        self.assertIn("--accent: #fd5e3c", css)       # orange from the logo
+        self.assertNotIn("#166534", css)               # the previous green palette is gone
+
+    def test_signup_welcome_message_uses_brand_name(self):
+        resp = self.client.post(reverse("signup"), {
+            "username": "brandnew", "email": "bn@example.com", "password1": "Str0ng!pass99", "password2": "Str0ng!pass99"},
+            follow=True)
+        self.assertContains(resp, "Welcome to Signal Spot")
+
+
+class HomeStepCardsTests(TestCase):
+    def test_four_step_cards_link_to_the_right_pages(self):
+        html = self.client.get(reverse("home")).content.decode()
+        section = html[html.index('<section class="row text-center mt-5 g-4">'):]
+        section = section[:section.index("</section>")]
+        links = re.findall(r'class="btn btn-primary btn-sm mt-auto stretched-link" href="([^"]+)"', section)
+        self.assertEqual(links, [
+            reverse("add_spot"),                       # 1 Add a spot
+            reverse("spot_list"),                      # 2 Submit a speed test (choose a spot)
+            reverse("map"),                            # 3 Rely on the data (map)
+            reverse("spot_list") + "?verified=1",      # 4 Choose verified places
+        ])
+        for n in "1234":
+            self.assertIn(f'<div class="step-num mx-auto">{n}</div>', section)
+
+    def test_add_spot_button_asks_visitors_to_log_in_first(self):
+        resp = self.client.get(reverse("add_spot"))
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn("/accounts/login/", resp["Location"])

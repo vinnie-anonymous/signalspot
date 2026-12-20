@@ -7,11 +7,12 @@
     <div class="flex-grow-1">
       <h5 class="card-title mb-1"><a class="stretched-link text-decoration-none" href="{{ spot.get_absolute_url }}">{{ spot.name }}</a></h5>
       <div class="text-body-secondary small mb-2">{{ spot.get_spot_type_display }} · {{ spot.address }}</div>
+      {% if spot.is_verified %}<span class="badge verified-badge" title="Visited and checked by a {{ brand.name }} admin">✔ Verified place</span>{% endif %}
       <span class="badge text-bg-{{ spot.rel.badge }}">{{ spot.rel.label }}</span>
       {% if spot.rel.verified %}<span class="badge text-bg-light border">⬇ {{ spot.rel.avg_download }} Mbps</span>{% endif %}
       <span class="badge text-bg-light border">{% if spot.is_free %}Free{% else %}Paid{% endif %}</span>
-      {% if spot.has_outlets %}<span class="badge text-bg-light border">🔌 Outlets</span>{% endif %}
-      {% if spot.distance_km != None %}<span class="badge text-bg-info">📍 {{ spot.distance_km }} km away</span>{% endif %}
+      {% if spot.has_outlets %}<span class="badge text-bg-light border">Power outlets</span>{% endif %}
+      {% if spot.distance_km != None %}<span class="badge text-bg-info">{{ spot.distance_km }} km away</span>{% endif %}
       {% if spot.possibly_outdated %}<span class="badge text-bg-warning">⚠ Possibly outdated</span>{% endif %}
     </div>
     {% include 'spots/_bars.html' with rel=spot.rel %}

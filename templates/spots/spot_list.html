@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Browse WiFi spots · SignalSpot{% endblock %}
+{% block title %}Browse WiFi spots · {{ brand.name }}{% endblock %}
 {% block content %}
 <h1 class="h3 mb-3">Browse WiFi spots</h1>
 
@@ -44,15 +44,19 @@
         <input class="form-check-input" type="checkbox" id="outlets" name="outlets" value="1" {% if f.outlets == '1' %}checked{% endif %}>
         <label class="form-check-label" for="outlets">Has power outlets</label>
       </div>
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="verified" name="verified" value="1" {% if f.verified == '1' %}checked{% endif %}>
+        <label class="form-check-label" for="verified">✔ Verified places only</label>
+      </div>
       <button class="btn btn-primary ms-auto" type="submit">Apply filters</button>
-      <button type="button" class="btn btn-outline-primary" id="nearest-btn">📍 Nearest to me</button>
+      <button type="button" class="btn btn-outline-primary" id="nearest-btn">Nearest to me</button>
       <a class="btn btn-outline-secondary" href="{% url 'spot_list' %}">Reset</a>
     </div>
   </div>
 </form>
 
 {% if distance_note %}
-<div class="alert alert-info">To sort by distance, allow location access (use the "Nearest to me" button). Showing fastest first for now.</div>
+<div class="alert alert-info">Distance sorting needs access to your location. Use the "Nearest to me" button and allow access. Results are shown fastest first for now.</div>
 {% endif %}
 
 {% if page %}

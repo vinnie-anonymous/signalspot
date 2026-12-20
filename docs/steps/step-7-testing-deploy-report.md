@@ -2,7 +2,7 @@
 **Files:** `spots/management/commands/seed_data.py`, `spots/tests.py`, `Procfile`, `build.sh`, `.env.example`, `docs/REPORT_TEMPLATE.md`
 
 **Seed demo data:** `python manage.py seed_data --lat YOUR_LAT --lng YOUR_LNG --city "Your City"`
-**Tests:** `python manage.py test` (44 tests: scoring, validation, auth, API, filters, moderation).
+**Tests:** `python manage.py test` (59 tests: scoring, validation, auth, API, filters, moderation).
 
 ## Deploy
 Recommended: PythonAnywhere. See `docs/DEPLOY_PYTHONANYWHERE.md` (persistent SQLite, step-by-step).

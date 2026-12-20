@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
-{% block title %}Log in · SignalSpot{% endblock %}
+{% load crispy_forms_tags static %}
+{% block title %}Log in · {{ brand.name }}{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-md-6 col-lg-4">
-  <h1 class="h3 mb-3">Log in</h1>
+  <img class="auth-logo" src="{% static 'img/logo-full.png' %}" alt="{{ brand.name }} logo">
+  <h1 class="h3 mb-3 text-center">Log in</h1>
   <form method="post" novalidate>{% csrf_token %}
     {{ form|crispy }}
     <input type="hidden" name="next" value="{{ next }}">
     <button class="btn btn-primary w-100" type="submit">Log in</button>
   </form>
-  <p class="mt-3 small">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+  <p class="mt-3 small">No account yet? <a href="{% url 'signup' %}">Create one</a></p>
 </div></div>
 {% endblock %}
