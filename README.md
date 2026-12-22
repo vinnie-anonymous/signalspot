@@ -3,11 +3,24 @@
 A Django web app where people find, add and report speeds for WiFi spots (cafes, libraries, campuses, co-working spaces).
 Built for the TechWave Developers Independent Project Assignment (Full-Stack).
 
-**Stack:** Django · Bootstrap 5 · Leaflet + OpenStreetMap · SQLite (dev) / PostgreSQL (production)
+## Live Demo
 
-## Run it locally
+Visit the live application: https://signalspot.pythonanywhere.com/
+
+## Technologies Used
+
+- Python and Django
+- HTML, CSS, Bootstrap 5 and JavaScript
+- Leaflet with OpenStreetMap, and Chart.js
+- SQLite (development) and PostgreSQL (production)
+
+## Installation
+
+Clone the repository, then install and run it locally:
 
 ```bash
+git clone https://github.com/vinnie-anonymous/signalspot.git
+cd signalspot
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # Mac/Linux
@@ -25,9 +38,11 @@ Demo users created by `seed_data`: amina, brian, chloe, dawood, elena (password 
 Find your city's coordinates by right-clicking a spot on OpenStreetMap or Google Maps.
 
 ## Branding
+
 Colours, wording and logo are described in `docs/BRANDING.md`.
 
 ## Deploy
+
 See `docs/DEPLOY_PYTHONANYWHERE.md` for a step-by-step free deployment.
 
 ## Run the tests
@@ -37,6 +52,7 @@ python manage.py test
 ```
 
 ## Features
+
 - Sign up / log in / log out (Django auth, hashed passwords)
 - Add a WiFi spot by clicking the map or using your location
 - Report download/upload speed and a 1-5 rating (one report per user per spot per day)
@@ -54,6 +70,7 @@ python manage.py test
 - Moderation via Django admin: hide or delete spam spots and reports
 
 ## Reliability score (the core idea)
+
 1. Use reports from the last 30 days only.
 2. Weight each report: `1 / (1 + age_in_days / 10)`, so newer reports count more.
 3. Weighted average download speed and rating.
@@ -63,6 +80,7 @@ python manage.py test
 The constants live at the top of `spots/models.py`.
 
 ## Project layout
+
 ```
 config/      settings, urls, wsgi
 accounts/    signup form + auth urls
@@ -76,6 +94,7 @@ docs/        step-by-step build guide and report template
 ```
 
 ## Security notes
+
 Password hashing (Django), CSRF protection on every form, ORM queries (no raw SQL, so no SQL injection),
 server-side validation (coordinate ranges, speed limits, duplicate spots), login required to add data,
 staff-only moderation, secrets and debug mode read from environment variables.
